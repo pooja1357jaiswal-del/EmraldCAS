@@ -1,0 +1,138 @@
+export interface WorkflowCatalogDefinition {
+  workflowKey: string;
+  name: string;
+  description: string;
+  category: string;
+  triggerType: "manual" | "webhook" | "schedule" | "event";
+  inputSchema: Record<string, string>;
+  retryPolicy: { maxAttempts: number; backoffMs: number };
+}
+
+export const WORKFLOW_CATALOG: WorkflowCatalogDefinition[] = [
+  {
+    workflowKey: "lead_discovery_import",
+    name: "Lead discovery and import",
+    description: "Ingests verified discovery batches into CRM prospects scoped by business profile.",
+    category: "Acquisition",
+    triggerType: "manual",
+    inputSchema: { businessProfileId: "uuid", searchId: "uuid" },
+    retryPolicy: { maxAttempts: 3, backoffMs: 1000 },
+  },
+  {
+    workflowKey: "ai_prospect_research",
+    name: "AI prospect research",
+    description: "Runs structured research enrichment grounded in public website and profile context.",
+    category: "Intelligence",
+    triggerType: "event",
+    inputSchema: { businessProfileId: "uuid", prospectId: "uuid" },
+    retryPolicy: { maxAttempts: 3, backoffMs: 1500 },
+  },
+  {
+    workflowKey: "lead_qualification_scoring",
+    name: "Lead qualification and scoring",
+    description: "Scores prospects against the active business profile qualification criteria.",
+    category: "Acquisition",
+    triggerType: "event",
+    inputSchema: { businessProfileId: "uuid", prospectId: "uuid" },
+    retryPolicy: { maxAttempts: 2, backoffMs: 1000 },
+  },
+  {
+    workflowKey: "personalized_outreach_generation",
+    name: "Personalized outreach generation",
+    description: "Generates channel-ready outreach drafts (always stored as draft awaiting human approval).",
+    category: "Outreach",
+    triggerType: "manual",
+    inputSchema: { businessProfileId: "uuid", prospectId: "uuid", channel: "email|whatsapp|linkedin|instagram" },
+    retryPolicy: { maxAttempts: 2, backoffMs: 1000 },
+  },
+  {
+    workflowKey: "human_approval_outbound_sending",
+    name: "Human approval and outbound sending",
+    description: "Dispatches only human-approved, consent-eligible messages via configured providers.",
+    category: "Outreach",
+    triggerType: "event",
+    inputSchema: { messageId: "uuid" },
+    retryPolicy: { maxAttempts: 3, backoffMs: 2000 },
+  },
+  {
+    workflowKey: "inbound_reply_processing",
+    name: "Inbound reply processing",
+    description: "Logs verified inbound provider webhooks and pauses active follow-up sequences.",
+    category: "Conversations",
+    triggerType: "webhook",
+    inputSchema: { channel: "string", providerMessageId: "string" },
+    retryPolicy: { maxAttempts: 3, backoffMs: 1000 },
+  },
+  {
+    workflowKey: "conversation_intelligence",
+    name: "Conversation intelligence",
+    description: "Classifies inbound intent, sentiment, objections, and recommends next best action.",
+    category: "Conversations",
+    triggerType: "event",
+    inputSchema: { conversationId: "uuid", messageId: "uuid" },
+    retryPolicy: { maxAttempts: 2, backoffMs: 1500 },
+  },
+  {
+    workflowKey: "automated_follow_up_scheduling",
+    name: "Automated follow-up scheduling",
+    description: "Processes due follow-up tasks and notifications with idempotent locking.",
+    category: "Follow-ups",
+    triggerType: "schedule",
+    inputSchema: { businessProfileId: "uuid" },
+    retryPolicy: { maxAttempts: 3, backoffMs: 2000 },
+  },
+  {
+    workflowKey: "meeting_booking_reminders",
+    name: "Meeting booking and reminders",
+    description: "Dispatches 24h / 1h / 15m internal meeting reminders and booking confirmations.",
+    category: "Meetings",
+    triggerType: "schedule",
+    inputSchema: { businessProfileId: "uuid" },
+    retryPolicy: { maxAttempts: 3, backoffMs: 1000 },
+  },
+  {
+    workflowKey: "deal_proposal_notifications",
+    name: "Deal and proposal notifications",
+    description: "Notifies owners on proposal approvals, share views, acceptances, and closed deals.",
+    category: "Deals",
+    triggerType: "event",
+    inputSchema: { dealId: "uuid", proposalId: "uuid" },
+    retryPolicy: { maxAttempts: 2, backoffMs: 1000 },
+  },
+  {
+    workflowKey: "payment_invoice_notifications",
+    name: "Payment and invoice notifications",
+    description: "Processes due invoice reminders and verified payment webhook alerts.",
+    category: "Finance",
+    triggerType: "schedule",
+    inputSchema: { invoiceId: "uuid" },
+    retryPolicy: { maxAttempts: 3, backoffMs: 1500 },
+  },
+  {
+    workflowKey: "client_onboarding",
+    name: "Client onboarding",
+    description: "Triggers business-profile onboarding checklists when a Closed Won deal converts.",
+    category: "Operations",
+    triggerType: "event",
+    inputSchema: { clientId: "uuid", dealId: "uuid" },
+    retryPolicy: { maxAttempts: 2, backoffMs: 1000 },
+  },
+  {
+    workflowKey: "internal_team_notifications",
+    name: "Internal team notifications",
+    description: "Routes high-priority sales, approval, and SLA alerts to assigned team members.",
+    category: "Notifications",
+    triggerType: "event",
+    inputSchema: { notificationId: "uuid" },
+    retryPolicy: { maxAttempts: 3, backoffMs: 1000 },
+  },
+  {
+    workflowKey: "analytics_reporting",
+    name: "Analytics and reporting",
+    description: "Aggregates real database metrics across pipeline, outreach, and finance.",
+    category: "Analytics",
+    triggerType: "schedule",
+    inputSchema: { businessProfileId: "uuid", period: "daily|weekly" },
+    retryPolicy: { maxAttempts: 2, backoffMs: 1000 },
+  },
+];
